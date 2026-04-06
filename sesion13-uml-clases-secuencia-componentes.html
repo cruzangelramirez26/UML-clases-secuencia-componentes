@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Sesión 13 — UML de Diseño: Clases, Secuencia y Componentes · EGEL Plus</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0a0c10;--card:#12151e;--card2:#181c28;--border:#1e2436;--text:#c8cdd8;--text2:#7c8494;--white:#e8ecf4;--green:#22c55e;--green2:#15803d;--greenBg:rgba(34,197,94,.08);--red:#ef4444;--red2:#b91c1c;--redBg:rgba(239,68,68,.08);--blue:#3b82f6;--amber:#f59e0b;--amberBg:rgba(245,158,11,.08);--purple:#a78bfa;--cyan:#06b6d4;--orange:#f97316;--teal:#14b8a6}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;line-height:1.7;min-height:100vh}
+::selection{background:var(--teal);color:#fff}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{background:#2a3040;border-radius:3px}
+.shell{max-width:860px;margin:0 auto;padding:16px 14px 60px}
+.hdr{background:linear-gradient(135deg,#111422,#141e2e 50%,#121a2a);border:1px solid var(--border);border-radius:16px;padding:28px 24px;margin-bottom:20px;position:relative;overflow:hidden}
+.hdr::after{content:'';position:absolute;top:-60px;right:-60px;width:200px;height:200px;background:radial-gradient(circle,rgba(20,184,166,.07),transparent 70%);pointer-events:none}
+.hdr .tag{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2.5px;color:var(--text2);margin-bottom:6px;text-transform:uppercase}
+.hdr h1{font-size:21px;font-weight:700;color:var(--white);margin-bottom:4px}
+.hdr p{font-size:13px;color:var(--text2)}
+.tabs{display:flex;gap:5px;margin-bottom:16px;flex-wrap:wrap}
+.tab{padding:9px 16px;border-radius:9px;border:1px solid var(--border);background:transparent;color:var(--text2);font-family:'DM Sans',sans-serif;font-size:12.5px;font-weight:500;cursor:pointer;transition:all .2s}
+.tab.active{background:var(--teal);color:#fff;border-color:var(--teal);font-weight:600}
+.tab:hover:not(.active){border-color:#3b4a6a;color:var(--white)}
+.section{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:12px;animation:fadeUp .3s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.section h2{font-size:17px;font-weight:700;color:var(--white);margin-bottom:12px}
+.section h3{font-size:14px;font-weight:600;color:var(--teal);margin:14px 0 6px}
+.section p,.section li{font-size:13.5px;line-height:1.75;color:var(--text)}
+.section ul,.section ol{padding-left:18px;margin:6px 0}.section li{margin-bottom:4px}
+.section strong{color:var(--white);font-weight:600}
+.section code{font-family:'DM Mono',monospace;font-size:12px;background:rgba(20,184,166,.1);padding:2px 6px;border-radius:4px;color:var(--teal)}
+.ref{font-family:'DM Mono',monospace;font-size:10.5px;color:var(--text2);margin-top:10px;font-style:italic}
+.tip{background:var(--amberBg);border:1px solid rgba(245,158,11,.12);border-radius:8px;padding:10px 14px;margin:10px 0;font-size:12.5px}
+.tip strong{color:var(--amber)}
+.ex{background:rgba(20,184,166,.06);border:1px solid rgba(20,184,166,.12);border-radius:8px;padding:10px 14px;margin:10px 0;font-size:12.5px}
+.ex strong{color:var(--teal)}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.vs>div{background:var(--card2);border-radius:8px;padding:10px 12px;font-size:12.5px;border:1px solid var(--border)}
+.vs h4{font-size:12px;font-weight:600;margin-bottom:4px}
+@media(max-width:600px){.vs{grid-template-columns:1fr}}
+.pbar{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 18px;margin-bottom:16px;display:flex;align-items:center;gap:14px}
+.pbar .track{flex:1;height:6px;background:#1a1f2e;border-radius:3px;overflow:hidden}
+.pbar .fill{height:100%;background:linear-gradient(90deg,var(--teal),var(--blue));border-radius:3px;transition:width .4s ease}
+.pbar .label{font-family:'DM Mono',monospace;font-size:12px;color:var(--text2);white-space:nowrap}
+.qcard{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:24px;margin-bottom:14px;animation:fadeUp .35s ease both}
+.qnum{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:1.5px;color:var(--teal);margin-bottom:8px}
+.qtxt{font-size:15px;color:var(--white);font-weight:500;line-height:1.7;margin-bottom:6px;white-space:pre-line}
+.opts{display:grid;gap:8px}
+.opt{background:var(--card2);border:1.5px solid var(--border);border-radius:10px;padding:13px 16px;font-size:14px;color:var(--text);cursor:pointer;transition:all .2s;text-align:left;font-family:'DM Sans',sans-serif;line-height:1.6;display:flex;align-items:flex-start;gap:10px}
+.opt:hover:not(.locked){border-color:#3b4a6a;background:#1a1f30}
+.opt .letter{font-family:'DM Mono',monospace;font-weight:600;font-size:13px;color:var(--text2);min-width:22px;height:22px;display:flex;align-items:center;justify-content:center;border-radius:6px;background:rgba(255,255,255,.04);flex-shrink:0;margin-top:1px}
+.opt.correct{border-color:var(--green2);background:var(--greenBg)}.opt.correct .letter{background:var(--green);color:#fff}
+.opt.wrong{border-color:var(--red2);background:var(--redBg)}.opt.wrong .letter{background:var(--red);color:#fff}
+.opt.locked{cursor:default;opacity:.7}.opt.correct.locked{opacity:1}.opt.dimmed{opacity:.45}
+.fb{margin-top:14px;padding:16px;border-radius:10px;animation:fadeUp .3s ease both;font-size:13.5px;line-height:1.75}
+.fb.ok{background:var(--greenBg);border:1px solid rgba(34,197,94,.15)}.fb.ok .fb-tag{color:var(--green)}
+.fb.no{background:var(--redBg);border:1px solid rgba(239,68,68,.15)}.fb.no .fb-tag{color:var(--red)}
+.fb-tag{font-weight:700;font-size:12px;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;font-family:'DM Mono',monospace}
+.fb-text{color:var(--text)}.fb-ref{font-family:'DM Mono',monospace;font-size:11px;color:var(--text2);margin-top:8px}
+.fb-trap{margin-top:10px;padding:10px 12px;background:var(--amberBg);border:1px solid rgba(245,158,11,.12);border-radius:8px}
+.fb-trap .trap-tag{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:1px;color:var(--amber);font-weight:600;margin-bottom:4px}
+.fb-trap p{font-size:12.5px;color:var(--text);line-height:1.6}
+.nav{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.btn{padding:10px 20px;border-radius:9px;border:none;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-primary{background:var(--teal);color:#fff}.btn-primary:hover{background:#0d9488}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--text2)}.btn-ghost:hover{border-color:#3b4a6a;color:var(--white)}
+.results{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:28px;animation:fadeUp .4s ease both}
+.results h2{font-size:20px;color:var(--white);margin-bottom:16px}
+.score-big{font-family:'DM Mono',monospace;font-size:48px;font-weight:700;margin-bottom:4px}
+.score-ok{color:var(--green)}.score-mid{color:var(--amber)}.score-bad{color:var(--red)}
+.modes{display:grid;gap:10px;margin-top:16px}
+.mode-btn{background:var(--card);border:1.5px solid var(--border);border-radius:12px;padding:18px 20px;cursor:pointer;transition:all .2s;text-align:left;font-family:'DM Sans',sans-serif}
+.mode-btn:hover{border-color:var(--teal);background:#131828}
+.mode-btn h3{font-size:15px;color:var(--white);margin-bottom:3px}.mode-btn p{font-size:12px;color:var(--text2)}
+.review-item{padding:12px 16px;background:var(--card2);border-radius:8px;margin-bottom:8px;font-size:13px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="shell" id="app"></div>
+<script>
+const theory=[
+{id:"uml-diseño",title:"UML de Diseño vs UML de Análisis",icon:"📐",html:`
+<p>En sesiones anteriores vimos diagramas UML para <strong>análisis/requisitos</strong> (modelo de dominio, casos de uso, actividad). Ahora entramos a los diagramas UML de <strong>diseño</strong>: representan la SOLUCIÓN técnica, no el problema.</p>
+<div class="vs">
+<div><h4 style="color:var(--amber)">UML de Análisis</h4><p>Modelo de dominio (entidades del negocio). Casos de uso (qué hace el sistema). Actividad (flujo de procesos). <strong>Pregunta: ¿QUÉ necesita el sistema?</strong></p></div>
+<div><h4 style="color:var(--teal)">UML de Diseño</h4><p>Clases de diseño (con visibilidad, tipos, métodos). Secuencia detallado (mensajes entre objetos de código). Componentes (módulos y dependencias). Despliegue (infraestructura). <strong>Pregunta: ¿CÓMO se construye?</strong></p></div>
+</div>
+<h3>La prueba</h3>
+<p>¿Existiría esta entidad sin el software? <code>Paciente</code>, <code>Doctor</code>, <code>Cita</code> → SÍ → son del dominio (análisis). <code>PagoController</code>, <code>DatabasePool</code>, <code>AuthMiddleware</code> → NO → son de la solución (diseño).</p>
+<div class="tip"><strong>⚡ EGEL:</strong> Si te preguntan la diferencia entre modelo de dominio y diagrama de clases de diseño → dominio = entidades del problema real; diseño = clases de la solución técnica que solo existen en el software.</div>
+`,ref:"Pressman (2010) Cap. 6, 10 · Sommerville (2011) Cap. 5"},
+
+{id:"clases-estructura",title:"Diagrama de clases: Estructura de una clase",icon:"🏗️",html:`
+<p>El diagrama de clases es el CORAZÓN del diseño orientado a objetos. Cada clase se representa como un rectángulo dividido en 3 secciones:</p>
+<h3>Sección 1: Nombre de la clase</h3>
+<p>En cursiva si es abstracta. Con «interfaz» como estereotipo si es interfaz.</p>
+<h3>Sección 2: Atributos</h3>
+<p>Formato: <code>visibilidad nombre : tipo = valorDefault</code></p>
+<ul>
+<li><code>+</code> público — accesible desde cualquier clase</li>
+<li><code>-</code> privado — solo desde la propia clase</li>
+<li><code>#</code> protegido — desde la clase y sus subclases</li>
+<li><code>~</code> paquete — desde clases del mismo paquete</li>
+</ul>
+<div class="ex"><strong>Ejemplo:</strong> <code>- nombre : String</code> → atributo privado, tipo String. <code># saldo : double = 0.0</code> → protegido, tipo double, valor default 0.0.</div>
+<h3>Sección 3: Métodos</h3>
+<p>Formato: <code>visibilidad nombre(parámetros) : tipoRetorno</code></p>
+<div class="ex"><strong>Ejemplo:</strong> <code>+ calcularTotal(descuento: double) : double</code> → método público que recibe un double y retorna un double. <code>- validarEmail(email: String) : boolean</code> → método privado.</div>
+<h3>Estático (subrayado)</h3>
+<p>Un atributo o método <strong>subrayado</strong> es estático (pertenece a la clase, no a la instancia). Ejemplo: <code><u>+ getInstance() : Singleton</u></code>.</p>
+<div class="tip"><strong>⚡ EGEL:</strong> El signo de visibilidad es lo que MÁS preguntan. + público, - privado, # protegido. Si ven un atributo con - y preguntan quién puede accederlo → solo la propia clase.</div>
+`,ref:"Pressman (2010) Cap. 10 · Sommerville (2011) Cap. 5 · UML 2.5 Spec"},
+
+{id:"relaciones",title:"Relaciones entre clases",icon:"🔗",html:`
+<p>Las relaciones son el alma del diagrama de clases. Hay 6 tipos principales:</p>
+<h3>1. Asociación (línea simple)</h3>
+<p>Una clase "conoce" a otra. Puede tener nombre, dirección y <strong>multiplicidad</strong> en ambos extremos.</p>
+<div class="ex"><strong>Multiplicidades:</strong> <code>1</code> = exactamente uno. <code>0..1</code> = cero o uno. <code>*</code> = cero o más. <code>1..*</code> = uno o más. <code>3..7</code> = entre 3 y 7.</div>
+<h3>2. Agregación (rombo hueco ◇)</h3>
+<p>Relación "tiene un" donde las partes pueden existir SIN el todo. El rombo va en el lado del TODO.</p>
+<div class="ex"><strong>Ejemplo:</strong> Universidad ◇——→ Profesor. Si la universidad cierra, los profesores siguen existiendo.</div>
+<h3>3. Composición (rombo lleno ◆)</h3>
+<p>Relación "tiene un" donde las partes NO existen sin el todo. Si el todo se destruye, las partes también.</p>
+<div class="ex"><strong>Ejemplo:</strong> Factura ◆——→ LíneaFactura. Si borras la factura, las líneas no tienen sentido solas.</div>
+<h3>4. Herencia/Generalización (triángulo hueco △)</h3>
+<p>Relación "es un". La subclase hereda atributos y métodos de la superclase. La flecha (triángulo) apunta a la PADRE.</p>
+<h3>5. Implementación/Realización (triángulo hueco △ punteado)</h3>
+<p>Una clase implementa una interfaz. Línea punteada con triángulo hacia la interfaz.</p>
+<h3>6. Dependencia (flecha punteada →)</h3>
+<p>Relación débil: un cambio en la clase objetivo PUEDE afectar a la dependiente. Uso temporal (parámetro, variable local).</p>
+<div class="tip"><strong>⚡ EGEL:</strong> Agregación vs Composición es la pregunta estrella. La prueba: ¿la parte sobrevive sin el todo? SÍ = agregación (◇). NO = composición (◆). Universidad-Profesor = agregación. Factura-Línea = composición.</div>
+`,ref:"Pressman (2010) Cap. 10 · Sommerville (2011) Cap. 5 · UML 2.5 Spec"},
+
+{id:"clases-abstractas",title:"Clases abstractas, interfaces y estereotipos",icon:"📋",html:`
+<h3>Clase abstracta</h3>
+<ul>
+<li>Nombre en <em>cursiva</em> o con estereotipo «abstract»</li>
+<li>NO se puede instanciar directamente</li>
+<li>Puede tener métodos implementados Y métodos abstractos (sin cuerpo)</li>
+<li>Las subclases DEBEN implementar los métodos abstractos</li>
+</ul>
+<div class="ex"><strong>Ejemplo:</strong> <em>Figura</em> con método abstracto <em>calcularArea()</em>. Círculo y Rectángulo heredan de Figura e implementan calcularArea() cada uno a su manera.</div>
+<h3>Interfaz</h3>
+<ul>
+<li>Estereotipo «interface» sobre el nombre</li>
+<li>Solo define FIRMAS de métodos — sin implementación (en UML clásico)</li>
+<li>Una clase puede implementar MÚLTIPLES interfaces</li>
+<li>Se representa con línea punteada + triángulo hacia la interfaz</li>
+</ul>
+<h3>Clase abstracta vs Interfaz</h3>
+<div class="vs">
+<div><h4 style="color:var(--purple)">Clase abstracta</h4><p>Puede tener atributos y métodos concretos. Herencia simple (una sola padre). Modela relación "ES UN" con código compartido.</p></div>
+<div><h4 style="color:var(--cyan)">Interfaz</h4><p>Solo firmas (contrato puro). Una clase implementa múltiples. Modela "PUEDE HACER" (capacidad).</p></div>
+</div>
+<h3>Estereotipos comunes en diseño</h3>
+<ul>
+<li><code>«boundary»</code> — Clase de interfaz de usuario (controlador de vista, formulario)</li>
+<li><code>«control»</code> — Clase de lógica/coordinación (servicio, caso de uso)</li>
+<li><code>«entity»</code> — Clase de datos/modelo persistente (entidad de BD)</li>
+</ul>
+<div class="tip"><strong>⚡ EGEL:</strong> Boundary-Control-Entity (BCE) es el patrón de Jacobson para asignar responsabilidades. Si el escenario dice "clase que recibe input del usuario" → «boundary». "Clase que coordina la lógica" → «control». "Clase que persiste datos" → «entity».</div>
+`,ref:"Pressman (2010) Cap. 10 · Sommerville (2011) Cap. 5 · Jacobson et al. (1992)"},
+
+{id:"secuencia",title:"Diagrama de secuencia: Elementos y notación",icon:"📨",html:`
+<p>El diagrama de secuencia modela la <strong>interacción temporal</strong> entre objetos para un escenario específico (generalmente un caso de uso). Muestra QUÉ mensajes se envían, QUIÉN los envía y en QUÉ ORDEN.</p>
+<h3>Elementos clave</h3>
+<ul>
+<li><strong>Lifeline (línea de vida):</strong> Línea vertical punteada debajo de cada objeto/actor. Representa la existencia del objeto a lo largo del tiempo.</li>
+<li><strong>Activación (barra):</strong> Rectángulo estrecho sobre la lifeline que indica que el objeto está ejecutando/procesando algo.</li>
+<li><strong>Mensaje síncrono:</strong> Flecha con punta LLENA (→). El emisor espera respuesta antes de continuar.</li>
+<li><strong>Mensaje asíncrono:</strong> Flecha con punta ABIERTA (⟶). El emisor NO espera respuesta — sigue ejecutando.</li>
+<li><strong>Retorno:</strong> Flecha punteada hacia atrás (← ‐ ‐). Indica la respuesta.</li>
+<li><strong>Autocall / Self-message:</strong> Flecha que sale y regresa a la MISMA lifeline. El objeto se llama a sí mismo.</li>
+<li><strong>Creación:</strong> Flecha punteada con «create» hacia un nuevo objeto. El objeto aparece más abajo (no arriba).</li>
+<li><strong>Destrucción:</strong> X al final de la lifeline. El objeto deja de existir.</li>
+</ul>
+<div class="tip"><strong>⚡ EGEL:</strong> Punta llena = síncrono (espera). Punta abierta = asíncrono (no espera). Punteada = retorno. Si te dan un diagrama y preguntan qué tipo de mensaje es → fíjate en la punta de la flecha.</div>
+`,ref:"Pressman (2010) Cap. 10 · Sommerville (2011) Cap. 5.3 · UML 2.5 Spec"},
+
+{id:"fragmentos",title:"Fragmentos combinados en secuencia",icon:"🧩",html:`
+<p>Los <strong>fragmentos combinados</strong> son rectángulos que encierran parte del diagrama de secuencia para expresar lógica de control.</p>
+<h3>Fragmentos más importantes</h3>
+<ul>
+<li><strong>alt (alternativa):</strong> Equivale a if/else. Tiene dos o más secciones separadas por línea punteada horizontal. Solo UNA sección se ejecuta, según la condición [guarda].</li>
+<li><strong>opt (opcional):</strong> Equivale a if sin else. El fragmento se ejecuta solo SI la condición es verdadera.</li>
+<li><strong>loop:</strong> Equivale a un bucle. Se repite mientras la condición sea verdadera. Puede indicar [min, max] iteraciones.</li>
+<li><strong>par (paralelo):</strong> Las secciones se ejecutan en paralelo (concurrencia).</li>
+<li><strong>ref (referencia):</strong> Referencia a otro diagrama de secuencia. Para reutilizar secuencias sin copiarlas.</li>
+<li><strong>break:</strong> Si la condición es verdadera, ejecuta el fragmento y SALE de la interacción envolvente.</li>
+</ul>
+<div class="ex"><strong>Ejemplo de alt:</strong> Dentro de un fragmento "alt", la primera sección dice [saldo >= monto] y muestra procesarPago(). La segunda sección (debajo de la línea punteada) dice [else] y muestra mostrarError("Saldo insuficiente").</div>
+<div class="tip"><strong>⚡ EGEL:</strong> alt = if/else (UNA rama se ejecuta). opt = if sin else. loop = while/for. par = paralelo. Si te dan un diagrama con un rectángulo que dice "alt" → es una decisión condicional.</div>
+`,ref:"Pressman (2010) Cap. 10 · Sommerville (2011) Cap. 5.3 · UML 2.5 Spec"},
+
+{id:"componentes",title:"Diagrama de componentes",icon:"📦",html:`
+<p>El diagrama de componentes muestra la <strong>organización de los módulos de software</strong> y sus dependencias. Es clave para la Vista de Desarrollo del 4+1.</p>
+<h3>Elementos</h3>
+<ul>
+<li><strong>Componente:</strong> Rectángulo con ícono de componente (dos rectángulitos en la esquina izquierda) o estereotipo «component». Representa un módulo, librería, servicio, DLL, JAR.</li>
+<li><strong>Interfaz proporcionada (lollipop ○):</strong> Círculo completo. Lo que el componente OFRECE a otros.</li>
+<li><strong>Interfaz requerida (socket ◠):</strong> Semicírculo. Lo que el componente NECESITA de otros.</li>
+<li><strong>Dependencia:</strong> Flecha punteada del componente que DEPENDE hacia el que necesita.</li>
+<li><strong>Puerto:</strong> Cuadrado en el borde del componente. Punto de conexión entre el componente y el exterior.</li>
+</ul>
+<div class="ex"><strong>Ejemplo:</strong> Componente <code>ServicioPedidos</code> con interfaz proporcionada <code>IPedidos</code> (lollipop) y interfaz requerida <code>IPagos</code> (socket). <code>ServicioPagos</code> proporciona <code>IPagos</code>. El socket de uno encaja con el lollipop del otro.</div>
+<div class="tip"><strong>⚡ EGEL:</strong> Lollipop (○) = lo que OFRECE. Socket (◠) = lo que NECESITA. Si te preguntan la notación de una interfaz que un componente expone → lollipop. Si es algo que requiere → socket.</div>
+`,ref:"Pressman (2010) Cap. 10 · Sommerville (2011) Cap. 5 · UML 2.5 Spec"},
+
+{id:"despliegue",title:"Diagrama de despliegue",icon:"🖥️",html:`
+<p>El diagrama de despliegue muestra cómo los <strong>componentes de software se mapean al hardware</strong>. Es la Vista Física del 4+1.</p>
+<h3>Elementos</h3>
+<ul>
+<li><strong>Nodo:</strong> Caja 3D que representa un recurso computacional (servidor, VM, contenedor, dispositivo). Nombre con estereotipo: «device», «executionEnvironment».</li>
+<li><strong>Artefacto:</strong> Rectángulo dentro del nodo que representa un archivo desplegable: .war, .jar, .dll, imagen Docker, ejecutable. Estereotipo «artifact».</li>
+<li><strong>Comunicación:</strong> Línea entre nodos con protocolo etiquetado: «HTTP», «TCP», «JDBC», «AMQP».</li>
+<li><strong>Especificación de despliegue:</strong> Detalles como puertos, configuración.</li>
+</ul>
+<div class="ex"><strong>Ejemplo:</strong> Nodo «server» WebServer contiene artefacto frontend.war. Nodo «server» AppServer contiene artefacto api.jar. Conectados por «HTTPS». Nodo «device» DatabaseServer contiene artefacto PostgreSQL. Conectado por «JDBC».</div>
+<div class="tip"><strong>⚡ EGEL:</strong> Si te preguntan "¿qué diagrama muestra en qué servidor corre cada componente?" → Despliegue. Si preguntan "¿qué vista del 4+1?" → Vista Física. Si ven cajas 3D con artefactos dentro → es diagrama de despliegue.</div>
+`,ref:"Pressman (2010) Cap. 10 · Kruchten (1995) · UML 2.5 Spec"},
+
+{id:"estados",title:"Diagrama de estados (máquina de estados)",icon:"🚦",html:`
+<p>Modela el <strong>ciclo de vida</strong> de un objeto: por qué estados pasa y qué eventos provocan las transiciones.</p>
+<h3>Elementos</h3>
+<ul>
+<li><strong>Estado:</strong> Rectángulo redondeado con nombre. Puede tener acciones internas: entry/ (al entrar), do/ (mientras está), exit/ (al salir).</li>
+<li><strong>Estado inicial:</strong> Círculo negro relleno.</li>
+<li><strong>Estado final:</strong> Círculo negro con anillo externo.</li>
+<li><strong>Transición:</strong> Flecha entre estados con formato: <code>evento [condición] / acción</code></li>
+<li><strong>Estado compuesto:</strong> Un estado que contiene subestados dentro (para modelar jerarquías).</li>
+</ul>
+<div class="ex"><strong>Ejemplo — Pedido:</strong> <code>Creado</code> —pagar()→ <code>Pagado</code> —enviar()→ <code>Enviado</code> —confirmarEntrega()→ <code>Entregado</code>. Desde Creado también puede ir a <code>Cancelado</code> con cancelar().</div>
+<div class="tip"><strong>⚡ EGEL:</strong> Si el escenario dice "¿por qué etapas pasa un pedido/ticket/solicitud?" → diagrama de estados. Si dice "¿cómo interactúan los objetos para procesar un pedido?" → diagrama de secuencia. Estados = vida de UN objeto. Secuencia = interacción entre VARIOS objetos.</div>
+`,ref:"Pressman (2010) Cap. 10 · Sommerville (2011) Cap. 5"},
+
+{id:"paquetes",title:"Diagrama de paquetes y cuándo usar cada diagrama",icon:"📁",html:`
+<h3>Diagrama de paquetes</h3>
+<ul>
+<li>Agrupa elementos (clases, componentes) en <strong>paquetes</strong> (carpetas lógicas/namespaces)</li>
+<li>Muestra dependencias entre paquetes con flechas punteadas</li>
+<li>Útil para ver la organización de alto nivel del código</li>
+</ul>
+<div class="ex"><strong>Ejemplo:</strong> Paquete <code>presentación</code> depende de paquete <code>negocio</code>. Paquete <code>negocio</code> depende de paquete <code>persistencia</code>. Refleja la arquitectura de capas.</div>
+<h3>¿Cuándo usar cada diagrama?</h3>
+<ul>
+<li><strong>Clases:</strong> "¿Qué clases tiene el sistema, con qué atributos, métodos y relaciones?"</li>
+<li><strong>Secuencia:</strong> "¿Cómo interactúan los objetos para cumplir un caso de uso?"</li>
+<li><strong>Componentes:</strong> "¿Qué módulos/librerías hay y cómo dependen entre sí?"</li>
+<li><strong>Despliegue:</strong> "¿En qué servidor/máquina corre cada componente?"</li>
+<li><strong>Estados:</strong> "¿Por qué etapas pasa esta entidad a lo largo de su vida?"</li>
+<li><strong>Paquetes:</strong> "¿Cómo se organiza el código en módulos de alto nivel?"</li>
+<li><strong>Actividad:</strong> "¿Cómo fluye este proceso/workflow?"</li>
+</ul>
+<div class="tip"><strong>⚡ EGEL:</strong> La pregunta típica: te dan un escenario y debes elegir el diagrama correcto. La clave es identificar QUÉ se quiere modelar: estructura estática (clases), interacción temporal (secuencia), módulos (componentes), infraestructura (despliegue), ciclo de vida (estados), organización (paquetes), flujo (actividad).</div>
+`,ref:"Pressman (2010) Cap. 10 · Sommerville (2011) Cap. 5 · Kruchten (1995)"},
+
+{id:"resumen",title:"Resumen: Notación y claves",icon:"📝",html:`
+<h3>Visibilidad</h3>
+<p><code>+</code> público · <code>-</code> privado · <code>#</code> protegido · <code>~</code> paquete</p>
+<h3>Relaciones entre clases</h3>
+<ul>
+<li>Línea simple = asociación (multiplicidad en extremos)</li>
+<li>◇ rombo hueco = agregación (parte SOBREVIVE sin el todo)</li>
+<li>◆ rombo lleno = composición (parte MUERE con el todo)</li>
+<li>△ triángulo = herencia (flecha hacia la PADRE)</li>
+<li>△ punteado = implementación de interfaz</li>
+<li>→ punteada = dependencia (relación débil)</li>
+</ul>
+<h3>Mensajes en secuencia</h3>
+<p>Punta llena → síncrono · Punta abierta ⟶ asíncrono · Punteada ← retorno</p>
+<h3>Fragmentos</h3>
+<p>alt = if/else · opt = if · loop = while · par = paralelo · ref = referencia</p>
+<h3>Componentes</h3>
+<p>Lollipop ○ = interfaz proporcionada · Socket ◠ = interfaz requerida</p>
+<h3>Despliegue</h3>
+<p>Caja 3D = nodo (hardware) · Rectángulo dentro = artefacto (software)</p>
+<h3>Estereotipos BCE</h3>
+<p>«boundary» = UI · «control» = lógica · «entity» = datos</p>
+`,ref:"Pressman (2010) Cap. 10 · Sommerville (2011) Cap. 5 · UML 2.5 Spec"}
+];
+
+const Q=[
+{n:1,q:"Un diagrama muestra la clase Cuenta con atributo '- saldo : double' y método '+ depositar(monto: double) : void'. Un desarrollador junior intenta acceder a 'saldo' desde otra clase. ¿Puede?",o:["Sí — double es un tipo público.","Sí — está en el mismo paquete.","No — el signo '-' indica privado; solo Cuenta puede acceder.","No — pero con '#' sí podría desde cualquier clase."],c:2,x:"El signo '-' significa visibilidad PRIVADA. Solo la propia clase Cuenta puede acceder a saldo. Otras clases deben usar métodos públicos como depositar() o un getter. '#' es protegido = subclases sí, cualquier clase no.",ref:"UML 2.5 Spec · Pressman (2010) Cap. 10",trap:"D es incorrecto en su segunda parte: '#' (protegido) permite acceso desde subclases, NO desde cualquier clase. Solo '+' es acceso universal."},
+
+{n:2,q:"En un diagrama de clases, Empresa tiene una relación con Departamento usando rombo LLENO (◆), y Departamento tiene relación con Empleado usando rombo HUECO (◇). ¿Qué significa si la empresa se elimina?",o:["Se eliminan departamentos y empleados.","Se eliminan departamentos, pero los empleados sobreviven.","No se elimina nada — son asociaciones simples.","Se eliminan empleados pero los departamentos sobreviven."],c:1,x:"◆ composición = si Empresa se destruye, sus Departamentos TAMBIÉN (no existen sin ella). ◇ agregación = Empleado puede existir sin Departamento. Pero como Departamento ya no existe (murió con Empresa), en la práctica los empleados quedan sin departamento pero SIGUEN existiendo.",ref:"UML 2.5 Spec · Pressman (2010) Cap. 10",trap:"A asume que la cascada llega a Empleado, pero la agregación (◇) protege al Empleado — la destrucción se detiene en Departamento."},
+
+{n:3,q:"Un diagrama de secuencia muestra: Usuario envía 'login(email,pwd)' con flecha de punta LLENA a AuthController. Luego AuthController envía 'verificar(email,pwd)' con flecha de punta ABIERTA a ServicioEmail. ¿Diferencia entre ambos mensajes?",o:["Ambos son iguales — la punta es solo estilo visual.","Punta llena = síncrono (espera respuesta); punta abierta = asíncrono (no espera).","Punta llena = privado; punta abierta = público.","Punta llena = retorno; punta abierta = llamada."],c:1,x:"En UML: punta llena (→) = mensaje SÍNCRONO, el emisor se bloquea hasta recibir respuesta. Punta abierta (⟶) = mensaje ASÍNCRONO, el emisor continúa sin esperar. AuthController espera el login pero no espera la verificación de email.",ref:"UML 2.5 Spec · Sommerville (2011) Cap. 5.3",trap:"C inventa significado (no tiene que ver con visibilidad). D invierte los conceptos. La punta de la flecha es la clave para identificar síncrono vs asíncrono."},
+
+{n:4,q:"Un equipo necesita modelar que cuando un usuario realiza un pago, SI el saldo es suficiente se procesa, SINO se muestra error. ¿Qué fragmento combinado de secuencia usan?",o:["opt — es un fragmento opcional.","loop — se repite hasta que tenga saldo.","par — se ejecutan ambos en paralelo.","alt — es una alternativa condicional (if/else)."],c:3,x:"alt = alternativa. Tiene dos secciones: [saldo >= monto] muestra procesarPago(), y [else] muestra mostrarError(). Es el if/else del diagrama de secuencia. opt sería si solo hubiera el caso positivo sin else.",ref:"UML 2.5 Spec · Pressman (2010) Cap. 10",trap:"A (opt) sería correcto si NO hubiera rama 'else'. Aquí hay dos caminos mutuamente excluyentes = alt."},
+
+{n:5,q:"Un diagrama muestra un componente ServicioPedidos con un círculo completo (○) etiquetado 'IPedidos' y un semicírculo (◠) etiquetado 'IInventario'. ¿Qué significan?",o:["○ es una clase asociada; ◠ es una interfaz abstracta.","○ es interfaz proporcionada (lo que ofrece); ◠ es interfaz requerida (lo que necesita).","Ambos son interfaces proporcionadas con diferente notación.","○ es input; ◠ es output del componente."],c:1,x:"En diagramas de componentes: lollipop (○) = interfaz PROPORCIONADA (lo que el componente ofrece a otros). Socket (◠) = interfaz REQUERIDA (lo que el componente necesita de otros). ServicioPedidos ofrece IPedidos y necesita IInventario.",ref:"UML 2.5 Spec · Pressman (2010) Cap. 10",trap:"C dice que ambos son lo mismo — pero la notación es específica: el círculo completo y el semicírculo tienen significados OPUESTOS."},
+
+{n:6,q:"Se necesita modelar en qué servidor físico corre cada componente del sistema: el frontend en un CDN, la API en un clúster de Kubernetes, y la BD en un servidor dedicado. ¿Diagrama?",o:["Diagrama de componentes.","Diagrama de clases.","Diagrama de paquetes.","Diagrama de despliegue."],c:3,x:"El diagrama de despliegue mapea software a hardware: nodos 3D (CDN, Kubernetes, servidor BD) con artefactos dentro (frontend.js, api.jar, PostgreSQL). Es la Vista Física del 4+1.",ref:"Kruchten (1995) · UML 2.5 Spec",trap:"A (componentes) muestra los módulos y sus interfaces/dependencias pero NO muestra en qué hardware corren. Despliegue = software + hardware juntos."},
+
+{n:7,q:"Una clase Vehículo tiene subclases Auto, Moto y Camión. Todas heredan el método arrancar(). Vehículo no puede instanciarse directamente. ¿Cómo se representa en UML?",o:["Vehículo en negrita, métodos subrayados.","Vehículo con nombre en cursiva o «abstract»; triángulo apuntando a Vehículo desde las subclases.","Vehículo con estereotipo «interface» y líneas punteadas.","Vehículo como componente con lollipops."],c:1,x:"No se puede instanciar = clase abstracta = nombre en cursiva o estereotipo «abstract». Las subclases usan herencia: flecha con triángulo hueco (△) apuntando HACIA la clase padre (Vehículo).",ref:"UML 2.5 Spec · Pressman (2010) Cap. 10",trap:"C (interfaz) no tiene métodos implementados. Vehículo tiene arrancar() implementado que las subclases heredan, así que es clase abstracta, no interfaz."},
+
+{n:8,q:"Un arquitecto dibuja: «boundary» PantallaLogin → «control» LoginController → «entity» Usuario. ¿Qué patrón de asignación de responsabilidades aplica y qué hace cada estereotipo?",o:["MVC — Modelo, Vista, Controlador.","BCE (Boundary-Control-Entity) de Jacobson: UI → lógica → datos.","Capas — presentación, negocio, persistencia.","Observer — subject, observer, evento."],c:1,x:"BCE de Jacobson: «boundary» maneja interacción con el usuario (UI/input). «control» coordina la lógica del caso de uso. «entity» representa datos persistentes. Es similar a MVC pero con nombres diferentes y enfoque en casos de uso.",ref:"Jacobson et al. (1992) · Pressman (2010) Cap. 10",trap:"A (MVC) es similar en espíritu pero MVC es un patrón arquitectónico. BCE es un patrón de análisis/diseño de Jacobson específico para asignar responsabilidades a clases."},
+
+{n:9,q:"En un diagrama de secuencia, una flecha sale de un objeto y regresa al MISMO objeto (forma de U). ¿Qué representa?",o:["Error de diagrama — un objeto no puede enviarse mensajes a sí mismo.","Mensaje recursivo o self-call: el objeto invoca uno de sus propios métodos.","Destrucción del objeto.","Creación de un nuevo objeto."],c:1,x:"Self-message o auto-llamada: el objeto invoca un método propio. Es perfectamente válido. Ejemplo: un Controlador llama a su propio método privado validarDatos() antes de continuar.",ref:"UML 2.5 Spec · Sommerville (2011) Cap. 5.3",trap:"A es falso — los self-calls son válidos y frecuentes en UML. Es común que un objeto delegue a sus propios métodos internos."},
+
+{n:10,q:"Una relación entre Estudiante y Materia muestra '1..*' del lado de Materia y '0..*' del lado de Estudiante. ¿Interpretación?",o:["Un estudiante cursa al menos una materia; una materia tiene cero o más estudiantes.","Un estudiante cursa cero o más materias; una materia tiene uno o más estudiantes.","Ambos son obligatorios — al menos uno de cada lado.","Ambos son opcionales — puede haber cero de cada lado."],c:0,x:"La multiplicidad se lee en el extremo OPUESTO. Del lado de Materia dice 1..* = un estudiante cursa al menos 1 materia. Del lado de Estudiante dice 0..* = una materia puede tener 0 o más estudiantes (puede existir sin alumnos inscritos).",ref:"UML 2.5 Spec · Pressman (2010) Cap. 10",trap:"B invierte la lectura. La multiplicidad se lee así: 'un Estudiante tiene [1..*] Materias' y 'una Materia tiene [0..*] Estudiantes'. La multiplicidad está en el extremo del OTRO lado."},
+
+{n:11,q:"Un ticket de soporte pasa por: Abierto → En Progreso → En Revisión → Resuelto → Cerrado. Desde cualquier estado puede ir a Cancelado. ¿Diagrama UML?",o:["Diagrama de secuencia — muestra la interacción temporal.","Diagrama de actividad — muestra el flujo de proceso.","Diagrama de estados — muestra el ciclo de vida del ticket.","Diagrama de clases — muestra la estructura del ticket."],c:2,x:"El escenario describe las ETAPAS por las que pasa una entidad (ticket) a lo largo de su vida, con transiciones entre estados. Eso es un diagrama de estados (máquina de estados). Secuencia sería la interacción entre objetos PARA cambiar el estado.",ref:"Sommerville (2011) Cap. 5 · Pressman (2010) Cap. 10",trap:"B (actividad) modela FLUJOS de proceso, no el ciclo de vida de una entidad. La diferencia: estados = vida de UN objeto. Actividad = pasos de UN proceso."},
+
+{n:12,q:"¿Cuál es la diferencia entre una flecha con triángulo hueco de línea CONTINUA y una con triángulo hueco de línea PUNTEADA en un diagrama de clases?",o:["Continua = asociación; punteada = dependencia.","Continua = herencia (extends); punteada = implementación de interfaz (implements).","Continua = composición; punteada = agregación.","No hay diferencia — ambas significan herencia."],c:1,x:"Triángulo + línea continua = HERENCIA (la subclase extiende la superclase). Triángulo + línea punteada = IMPLEMENTACIÓN (la clase implementa una interfaz). En Java: extends vs implements.",ref:"UML 2.5 Spec · Pressman (2010) Cap. 10",trap:"D niega una diferencia fundamental. La línea continua vs punteada distingue dos relaciones muy diferentes: herencia de clase vs implementación de contrato."},
+
+{n:13,q:"Un sistema tiene 3 microservicios: Pedidos, Inventario y Pagos. Se necesita mostrar que Pedidos DEPENDE de Inventario y Pagos, y que cada uno expone APIs REST. ¿Diagrama?",o:["Diagrama de clases con herencia.","Diagrama de despliegue con nodos.","Diagrama de componentes con interfaces proporcionadas/requeridas.","Diagrama de estados con transiciones."],c:2,x:"Componentes = módulos/servicios con sus interfaces y dependencias. Cada microservicio es un componente con lollipop (API que expone) y socket (API que necesita). Las dependencias entre servicios se muestran con flechas punteadas.",ref:"UML 2.5 Spec · Pressman (2010) Cap. 10",trap:"B (despliegue) mostraría en qué SERVIDOR corre cada servicio, no las APIs/dependencias entre ellos. Componentes = organización lógica. Despliegue = mapeo físico."},
+
+{n:14,q:"Un diagrama de secuencia tiene un rectángulo que dice 'loop [intentos < 3]' encerrando los mensajes: enviarSMS() y verificarRespuesta(). ¿Qué significa?",o:["Los mensajes se ejecutan exactamente 3 veces.","Los mensajes se ejecutan en paralelo 3 veces.","Los mensajes se repiten mientras intentos sea menor a 3.","Los mensajes son opcionales — se ejecutan si intentos < 3."],c:2,x:"El fragmento 'loop' con condición [intentos < 3] indica que los mensajes encerrados se REPITEN mientras la condición sea verdadera. Es un bucle while. Se detiene cuando intentos alcanza 3 (o más).",ref:"UML 2.5 Spec · Sommerville (2011) Cap. 5.3",trap:"A asume exactamente 3, pero la condición dice MENOR que 3 — podría ser 0, 1 o 2 veces si la condición cambia. D confunde loop con opt (opcional)."},
+
+{n:15,q:"Según el modelo BCE de Jacobson, una clase ServicioAutenticación que coordina la verificación de credenciales entre la pantalla de login y la tabla de usuarios, ¿qué estereotipo tiene?",o:["«boundary» — interactúa con el usuario.","«entity» — maneja datos de autenticación.","«control» — coordina lógica entre boundary y entity.","Ninguno — los estereotipos BCE no aplican a servicios."],c:2,x:"En BCE: «boundary» = interacción con actor externo (pantalla login). «entity» = datos persistentes (tabla usuarios). «control» = lógica que COORDINA entre boundary y entity. ServicioAutenticación coordina la verificación = «control».",ref:"Jacobson et al. (1992) · Pressman (2010) Cap. 10",trap:"B suena lógico ('maneja datos de autenticación') pero la clase no PERSISTE datos — COORDINA entre quien da input (boundary) y quien tiene datos (entity) = control."}
+];
+
+const L=["A","B","C","D"];
+let S={view:"menu",pool:[],cur:0,ans:{},ti:0};
+function sh(a){let b=[...a];for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+function startQuiz(){S.pool=sh([...Q]);S.cur=0;S.ans={};S.view="quiz";render();window.scrollTo(0,0);}
+function pick(qi,oi){if(S.ans[qi]!==undefined)return;S.ans[qi]=oi;render();setTimeout(()=>{const e=document.getElementById('fb-'+qi);if(e)e.scrollIntoView({behavior:'smooth',block:'nearest'});},100);}
+function goTo(i){S.cur=i;render();window.scrollTo(0,0);}
+function finish(){S.view="results";render();window.scrollTo(0,0);}
+function goHome(){S.view="menu";render();window.scrollTo(0,0);}
+function showTheory(i){S.ti=i||0;S.view="theory";render();window.scrollTo(0,0);}
+
+function render(){
+  const a=document.getElementById('app');
+  if(S.view==="menu")return renderMenu(a);
+  if(S.view==="theory")return renderTheory(a);
+  if(S.view==="results")return renderResults(a);
+  if(S.view==="review")return renderReview(a);
+  renderQuiz(a);
+}
+function renderMenu(el){
+  el.innerHTML=`<div class="hdr"><div class="tag">SESIÓN 13 · JUEVES 3 ABRIL · SUBÁREA 2.3</div>
+  <h1>UML de Diseño: Clases, Secuencia y Componentes</h1>
+  <p>Visibilidad, relaciones, multiplicidad, fragmentos, componentes, despliegue, estados, paquetes, BCE</p></div>
+  <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--text2);margin-bottom:12px">CONTENIDO</div>
+  <div class="modes">
+    <button class="mode-btn" onclick="showTheory(0)"><h3 style="color:var(--teal)">📖 Teoría</h3><p>${theory.length} fichas · Pressman, Sommerville, UML 2.5, Kruchten, Jacobson</p></button>
+    <button class="mode-btn" onclick="startQuiz()" style="border-color:rgba(239,68,68,.25)"><h3 style="color:#ef4444">🧪 Quiz — 15 preguntas</h3><p>Escenarios difíciles con retroalimentación y análisis de trampa</p></button>
+  </div>`;
+}
+function renderTheory(el){
+  const t=theory[S.ti];
+  el.innerHTML=`<div class="hdr" style="padding:16px 22px"><div style="display:flex;justify-content:space-between;align-items:center">
+    <div><div class="tag">TEORÍA 2.3</div></div>
+    <button class="btn btn-ghost" onclick="goHome()" style="font-size:11px;padding:6px 12px">✕</button></div></div>
+  <div class="tabs">${theory.map((th,i)=>`<button class="tab ${i===S.ti?'active':''}" onclick="S.ti=${i};render();window.scrollTo(0,0)">${th.icon} ${th.title.length>14?th.title.substring(0,14)+'…':th.title}</button>`).join('')}</div>
+  <div class="section"><h2>${t.icon} ${t.title}</h2>${t.html}<div class="ref">📖 ${t.ref}</div></div>
+  <div class="nav">
+    ${S.ti>0?`<button class="btn btn-ghost" onclick="S.ti--;render();window.scrollTo(0,0)">← Anterior</button>`:''}
+    ${S.ti<theory.length-1?`<button class="btn btn-primary" onclick="S.ti++;render();window.scrollTo(0,0)">Siguiente →</button>`:''}
+    <button class="btn btn-ghost" onclick="startQuiz()" style="margin-left:auto">🧪 Quiz</button>
+  </div>`;
+}
+function renderQuiz(el){
+  const q=S.pool[S.cur],qi=S.cur,ad=S.ans[qi]!==undefined,ok=ad&&S.ans[qi]===q.c,t=S.pool.length,d=Object.keys(S.ans).length,p=Math.round((d/t)*100);
+  el.innerHTML=`<div class="hdr" style="padding:16px 22px"><div style="display:flex;justify-content:space-between;align-items:center">
+    <div><div class="tag">QUIZ 2.3</div></div>
+    <button class="btn btn-ghost" onclick="goHome()" style="font-size:11px;padding:6px 12px">✕</button></div></div>
+  <div class="pbar"><div class="label">${d}/${t}</div><div class="track"><div class="fill" style="width:${p}%"></div></div><div class="label">${p}%</div></div>
+  <div class="qcard"><div class="qnum">P${qi+1}/${t}</div><div class="qtxt">${q.q}</div>
+  <div class="opts">${q.o.map((o,i)=>{let c='opt';if(ad){c+=' locked';if(i===q.c)c+=' correct';else if(i===S.ans[qi]&&i!==q.c)c+=' wrong';else c+=' dimmed';}return`<button class="${c}" onclick="pick(${qi},${i})"><span class="letter">${L[i]}</span><span>${o}</span></button>`;}).join('')}</div>
+  ${ad?`<div class="fb ${ok?'ok':'no'}" id="fb-${qi}"><div class="fb-tag">${ok?'✓ CORRECTO':'✗ INCORRECTO — '+L[q.c]}</div><div class="fb-text">${q.x}</div><div class="fb-ref">📖 ${q.ref}</div>${q.trap?`<div class="fb-trap"><div class="trap-tag">⚠️ TRAMPA</div><p>${q.trap}</p></div>`:''}</div>`:''}</div>
+  <div class="nav">${qi>0?`<button class="btn btn-ghost" onclick="goTo(${qi-1})">←</button>`:''}${ad&&qi<t-1?`<button class="btn btn-primary" onclick="goTo(${qi+1})">Siguiente →</button>`:''}${ad&&qi===t-1?`<button class="btn btn-primary" onclick="finish()">Resultados</button>`:''}${d===t&&qi<t-1?`<button class="btn btn-primary" onclick="finish()" style="margin-left:auto">Resultados</button>`:''}</div>
+  <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:16px">${S.pool.map((_,i)=>{const a=S.ans[i],ic=a!==undefined&&a===S.pool[i].c,iw=a!==undefined&&a!==S.pool[i].c;let bg=i===qi?'var(--teal)':ic?'var(--green)':iw?'var(--red)':'var(--card2)',bd=i===qi?'var(--teal)':ic?'var(--green2)':iw?'var(--red2)':'var(--border)';return`<button onclick="goTo(${i})" style="width:28px;height:28px;border-radius:6px;background:${bg};border:1px solid ${bd};color:${i===qi||a!==undefined?'#fff':'var(--text2)'};font-size:11px;font-family:'DM Mono',monospace;cursor:pointer;display:flex;align-items:center;justify-content:center">${i+1}</button>`;}).join('')}</div>`;
+}
+function renderResults(el){
+  const t=S.pool.length,c=Object.entries(S.ans).filter(([k,v])=>v===S.pool[+k].c).length,p=Math.round((c/t)*100),cls=p>=80?'score-ok':p>=60?'score-mid':'score-bad';
+  const wrong=S.pool.filter((_,i)=>S.ans[i]!==undefined&&S.ans[i]!==S.pool[i].c);
+  el.innerHTML=`<div class="results"><h2>Resultados — Sesión 13</h2><div class="score-big ${cls}">${c}/${t}</div><div style="font-size:14px;color:var(--text2);margin-bottom:20px">${p}%</div>
+  ${wrong.length>0?`<div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--text2);margin:16px 0 10px">FALLASTE</div>${wrong.map(q=>`<div class="review-item"><div style="color:var(--white);font-weight:500">P${q.n}. ${q.q.substring(0,80)}...</div><div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--green);margin-top:4px">→ ${L[q.c]}: ${q.o[q.c]}</div></div>`).join('')}`:'<div style="color:var(--green);font-size:15px;margin:20px 0">🎉 Perfecto</div>'}
+  <div class="nav" style="margin-top:20px"><button class="btn btn-ghost" onclick="S.view='review';render();window.scrollTo(0,0)">📋 Revisar</button><button class="btn btn-ghost" onclick="showTheory(0)">📖 Teoría</button><button class="btn btn-primary" onclick="goHome()">🏠</button></div></div>`;
+}
+function renderReview(el){
+  el.innerHTML=`<div class="hdr" style="padding:16px 22px"><div style="display:flex;justify-content:space-between;align-items:center"><div><div class="tag">REVISIÓN</div></div><button class="btn btn-ghost" onclick="finish()" style="font-size:11px;padding:6px 12px">←</button></div></div>
+  ${S.pool.map((q,i)=>{const a=S.ans[i],ok=a!==undefined&&a===q.c;return`<div class="qcard"><div class="qnum" style="display:flex;justify-content:space-between"><span>P${q.n}</span><span style="color:${ok?'var(--green)':'var(--red)'};font-weight:600">${ok?'✓':'✗'}</span></div><div class="qtxt" style="font-size:13px">${q.q}</div><div style="margin-top:8px;font-size:12px">${!ok?`<div style="color:var(--red)">Tuya: ${L[a]} — ${q.o[a]}</div>`:''}
+  <div style="color:var(--green)">→ ${L[q.c]}: ${q.o[q.c]}</div></div><div style="margin-top:6px;font-size:11px;color:var(--text2);line-height:1.6">${q.x}</div></div>`;}).join('')}
+  <div class="nav" style="margin-top:14px"><button class="btn btn-primary" onclick="goHome()">🏠</button></div>`;
+}
+render();
+</script>
+</body>
+</html>
